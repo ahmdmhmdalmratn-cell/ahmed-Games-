@@ -3,176 +3,81 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ألعاب أحمد</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#10152f,#253c75);
- color:white;text-align:center;padding:20px;
-}
-h1{color:#ffd43b;font-size:35px}
-header{padding:20px}
-.container{max-width:600px;margin:auto}
-.card{
- background:#fff;color:#222;padding:20px;
- border-radius:20px;margin:18px 0;
- box-shadow:0 5px 20px #0005;
-}
-button{
- border:0;border-radius:12px;padding:13px 20px;
- margin:6px;background:#ffb703;color:#222;
- font-size:17px;font-weight:bold;cursor:pointer;
-}
-button:hover{background:#fb8500}
-.grid{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:8px;max-width:300px;margin:15px auto;
-}
-.cell{
- height:85px;font-size:35px;background:#e9efff;
- color:#222;
-}
-input{
- padding:12px;border:2px solid #aaa;
- border-radius:10px;font-size:18px;width:130px;
-}
-.result{font-size:20px;font-weight:bold;color:#1769aa}
-footer{padding:25px;color:#ddd}
+body{background:#10152f;color:white;font-family:Arial;text-align:center;padding:15px}
+h1{color:#ffd700}
+#games{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.card{background:#263e75;padding:12px;border-radius:12px}
+button{background:#00a9e8;color:white;border:0;padding:12px;border-radius:9px;margin:5px}
+#game{background:white;color:#111;padding:20px;margin-top:15px;border-radius:15px}
 </style>
 </head>
 <body>
-<div class="container">
-<header>
 <h1>🎮 ألعاب أحمد 🎮</h1>
-<p>أهلاً بيك في عالم المرح والتحدي!</p>
-</header>
-
-<div class="card">
-<h2>⭕ لعبة إكس أو ❌</h2>
-<div class="grid" id="board"></div>
-<p class="result" id="xoResult">دور اللاعب X</p>
-<button onclick="resetXO()">لعبة جديدة</button>
-</div>
-
-<div class="card">
-<h2>✊ حجر ورقة مقص ✌️</h2>
-<button onclick="play('حجر')">✊ حجر</button>
-<button onclick="play('ورقة')">✋ ورقة</button>
-<button onclick="play('مقص')">✌️ مقص</button>
-<p class="result" id="rpsResult">اختار حركتك!</p>
-</div>
-
-<div class="card">
-<h2>🔢 خمن الرقم</h2>
-<p>خمن رقم من 1 إلى 20</p>
-<input id="guess" type="number" min="1" max="20">
-<button onclick="checkGuess()">جرب</button>
-<p class="result" id="guessResult">مستني تخمينك!</p>
-<button onclick="newGuess()">رقم جديد</button>
-</div>
-
-<div class="card">
-<h2>⚡ تحدي السرعة</h2>
-<p>اضغط على الزر أول ما يتحول للأخضر!</p>
-<button id="speedBtn" onclick="speedGame()">ابدأ التحدي</button>
-<p class="result" id="speedResult"></p>
-</div>
-
-<footer>❤️ جميع الحقوق محفوظة - ألعاب أحمد © 2026</footer>
-</div>
-
+<h3>⭐ نقاطك: <span id="score">0</span></h3>
+<div id="games"></div>
+<div id="game">اختار لعبة وابدأ اللعب</div>
 <script>
-// لعبة إكس أو
-let cells=Array(9).fill("");
-let player="X", finished=false;
-const board=document.getElementById("board");
-
-function draw(){
- board.innerHTML="";
- cells.forEach((v,i)=>{
- let b=document.createElement("button");
- b.className="cell";b.textContent=v;
- b.onclick=()=>move(i);board.appendChild(b);
- });
+let score=0;
+let names=[
+"تخمين الرقم","حجر ورقة مقص","تحدي السرعة","اختبار الذاكرة","رياضيات",
+"ملك أم كتابة","اختبار الحظ","النرد","تخمين اللون","تحدي الجمع",
+"تحدي الطرح","تحدي الضرب","الرقم السري","اختبار التركيز","اختبار الذكاء",
+"صيد الأرقام","اختبار الكلمات","تحدي الاختيار","صندوق الحظ","تحدي الحروف",
+"خمن الحيوان","خمن الفاكهة","خمن الدولة","صح أم خطأ","تحدي الألوان",
+"أعلى أم أقل","تحدي العد","الرقم المفقود","اختبار السرعة 2","تحدي الحظ 2",
+"كرة الحظ","اختيار الصندوق","تحدي النقاط","لعبة الأزرار","تحدي الأرقام",
+"تخمين الزوجي","تخمين الفردي","تحدي القسمة","اختبار الذاكرة 2","تحدي الجمع 2",
+"مغامرة الحظ","تحدي النجوم","خمن الرقم الكبير","اختبار الحساب","تحدي القرار",
+"صندوق المفاجآت","تحدي 10 ثواني","ملك الأرقام","تحدي الذكاء 2","البطل الأخير"
+];
+let box=document.getElementById('games');
+names.forEach((n,i)=>{
+box.innerHTML+='<div class="card">'+(i+1)+'. '+n+'<br><button onclick="play('+i+')">العب الآن</button></div>';
+});
+function show(t){document.getElementById('game').innerHTML=t}
+function reward(){score+=10;document.getElementById('score').innerText=score}
+function play(i){
+let n=Math.floor(Math.random()*10)+1;
+let a=i%5;
+if(a===0){
+show('<h3>'+names[i]+'</h3><p>خمن رقم من 1 إلى 10</p><input id="v" type="number"><button onclick="guess('+n+')">تأكيد</button><p id="r"></p>');
+}else if(a===1){
+show('<h3>حجر ورقة مقص</h3>'+['حجر','ورقة','مقص'].map(x=>'<button onclick="rps(\''+x+'\')">'+x+'</button>').join('')+'<p id="r"></p>');
+}else if(a===2){
+show('<h3>اضغط على الزر 10 مرات</h3><button onclick="hit()">اضغط!</button><p id="r">0</p>');
+window.hits=0;
+}else if(a===3){
+let x=Math.floor(Math.random()*20);
+show('<h3>احفظ الرقم: '+x+'</h3><button onclick="memory('+x+')">إظهار الاختبار</button>');
+}else{
+let x=Math.floor(Math.random()*20)+1,y=Math.floor(Math.random()*20)+1;
+show('<h3>'+x+' + '+y+' = ؟</h3><input id="v"><button onclick="math('+ (x+y)+')">تحقق</button><p id="r"></p>');
 }
-function move(i){
- if(cells[i]||finished)return;
- cells[i]=player;
- let wins=[[0,1,2],[3,4,5],[6,7,8],
- [0,3,6],[1,4,7],[2,5,8],
- [0,4,8],[2,4,6]];
- draw();
- if(wins.some(w=>w.every(x=>cells[x]===player))){
- document.getElementById("xoResult").textContent=
- "🎉 اللاعب "+player+" فاز!";
- finished=true;return;
- }
- if(cells.every(Boolean)){
- document.getElementById("xoResult").textContent="تعادل!";
- finished=true;return;
- }
- player=player==="X"?"O":"X";
- document.getElementById("xoResult").textContent="دور اللاعب "+player;
 }
-function resetXO(){
- cells=Array(9).fill("");player="X";finished=false;
- document.getElementById("xoResult").textContent="دور اللاعب X";
- draw();
+function guess(n){
+let v=+document.getElementById('v').value;
+document.getElementById('r').innerText=v===n?'صح! ربحت 10 نقاط 🎉':'غلط! الرقم '+n;
+if(v===n)reward();
 }
-draw();
-
-// حجر ورقة مقص
-function play(choice){
- let options=["حجر","ورقة","مقص"];
- let computer=options[Math.floor(Math.random()*3)];
- let result="تعادل!";
- if(choice!==computer){
- if((choice==="حجر"&&computer==="مقص")||
- (choice==="ورقة"&&computer==="حجر")||
- (choice==="مقص"&&computer==="ورقة")) result="🎉 أنت الفائز!";
- else result="😄 الكمبيوتر فاز!";
- }
- document.getElementById("rpsResult").textContent=
- "أنت: "+choice+" | الكمبيوتر: "+computer+" - "+result;
+function rps(x){
+let a=['حجر','ورقة','مقص'][Math.floor(Math.random()*3)];
+let win=x===a?'تعادل':(x==='حجر'&&a==='مقص'||x==='ورقة'&&a==='حجر'||x==='مقص'&&a==='ورقة');
+document.getElementById('r').innerText='الكمبيوتر اختار '+a+(win?' - كسبت!':' - حاول تاني');
+if(win)reward();
 }
-
-// تخمين الرقم
-let secret=Math.floor(Math.random()*20)+1;
-function checkGuess(){
- let n=Number(document.getElementById("guess").value);
- let r=document.getElementById("guessResult");
- if(!n||n<1||n>20){r.textContent="اكتب رقم من 1 إلى 20";return;}
- if(n===secret)r.textContent="🎉 برافو! إجابة صحيحة!";
- else if(n<secret)r.textContent="⬆️ الرقم أكبر!";
- else r.textContent="⬇️ الرقم أصغر!";
+function hit(){
+window.hits++;
+document.getElementById('r').innerText=window.hits;
+if(window.hits>=10){reward();document.getElementById('r').innerText='ممتاز! ربحت 10 نقاط'}
 }
-function newGuess(){
- secret=Math.floor(Math.random()*20)+1;
- document.getElementById("guess").value="";
- document.getElementById("guessResult").textContent="رقم جديد! حاول تاني";
+function memory(x){
+show('<h3>اكتب الرقم الذي حفظته</h3><input id="v"><button onclick="if(+document.getElementById(\'v\').value==='+x+'){reward();show(\'ممتاز! ربحت 10 نقاط 🎉\')}else{show(\'حاول مرة أخرى\')}">تحقق</button>');
 }
-
-// تحدي السرعة
-let startTime=0,timer=null,ready=false;
-function speedGame(){
- let b=document.getElementById("speedBtn");
- let r=document.getElementById("speedResult");
- if(ready){
- clearTimeout(timer);
- let time=((Date.now()-startTime)/1000).toFixed(3);
- r.textContent="⚡ سرعتك: "+time+" ثانية!";
- b.textContent="ابدأ من جديد";b.style.background="#ffb703";
- ready=false;return;
- }
- b.textContent="استنى...";
- b.style.background="#ffb703";r.textContent="";
- timer=setTimeout(()=>{
- b.textContent="اضغط الآن!";
- b.style.background="#20c65a";
- startTime=Date.now();ready=true;
- },1500+Math.random()*3000);
+function math(x){
+if(+document.getElementById('v').value===x){reward();document.getElementById('r').innerText='إجابة صحيحة! 🎉'}else document.getElementById('r').innerText='حاول مرة أخرى';
 }
 </script>
 </body>

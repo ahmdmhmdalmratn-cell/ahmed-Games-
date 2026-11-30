@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ألعاب أحمد</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#10152f,#253c75);
+ color:white;text-align:center;padding:20px;
+}
+h1{color:#ffd43b;font-size:35px}
+header{padding:20px}
+.container{max-width:600px;margin:auto}
+.card{
+ background:#fff;color:#222;padding:20px;
+ border-radius:20px;margin:18px 0;
+ box-shadow:0 5px 20px #0005;
+}
+button{
+ border:0;border-radius:12px;padding:13px 20px;
+ margin:6px;background:#ffb703;color:#222;
+ font-size:17px;font-weight:bold;cursor:pointer;
+}
+button:hover{background:#fb8500}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:8px;max-width:300px;margin:15px auto;
+}
+.cell{
+ height:85px;font-size:35px;background:#e9efff;
+ color:#222;
+}
+input{
+ padding:12px;border:2px solid #aaa;
+ border-radius:10px;font-size:18px;width:130px;
+}
+.result{font-size:20px;font-weight:bold;color:#1769aa}
+footer{padding:25px;color:#ddd}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>🎮 ألعاب أحمد 🎮</h1>
+<p>أهلاً بيك في عالم المرح والتحدي!</p>
+</header>
+
+<div class="card">
+<h2>⭕ لعبة إكس أو ❌</h2>
+<div class="grid" id="board"></div>
+<p class="result" id="xoResult">دور اللاعب X</p>
+<button onclick="resetXO()">لعبة جديدة</button>
+</div>
+
+<div class="card">
+<h2>✊ حجر ورقة مقص ✌️</h2>
+<button onclick="play('حجر')">✊ حجر</button>
+<button onclick="play('ورقة')">✋ ورقة</button>
+<button onclick="play('مقص')">✌️ مقص</button>
+<p class="result" id="rpsResult">اختار حركتك!</p>
+</div>
+
+<div class="card">
+<h2>🔢 خمن الرقم</h2>
+<p>خمن رقم من 1 إلى 20</p>
+<input id="guess" type="number" min="1" max="20">
+<button onclick="checkGuess()">جرب</button>
+<p class="result" id="guessResult">مستني تخمينك!</p>
+<button onclick="newGuess()">رقم جديد</button>
+</div>
+
+<div class="card">
+<h2>⚡ تحدي السرعة</h2>
+<p>اضغط على الزر أول ما يتحول للأخضر!</p>
+<button id="speedBtn" onclick="speedGame()">ابدأ التحدي</button>
+<p class="result" id="speedResult"></p>
+</div>
+
+<footer>❤️ جميع الحقوق محفوظة - ألعاب أحمد © 2026</footer>
+</div>
+
+<script>
+// لعبة إكس أو
+let cells=Array(9).fill("");
+let player="X", finished=false;
+const board=document.getElementById("board");
+
+function draw(){
+ board.innerHTML="";
+ cells.forEach((v,i)=>{
+ let b=document.createElement("button");
+ b.className="cell";b.textContent=v;
+ b.onclick=()=>move(i);board.appendChild(b);
+ });
+}
+function move(i){
+ if(cells[i]||finished)return;
+ cells[i]=player;
+ let wins=[[0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]];
+ draw();
+ if(wins.some(w=>w.every(x=>cells[x]===player))){
+ document.getElementById("xoResult").textContent=
+ "🎉 اللاعب "+player+" فاز!";
+ finished=true;return;
+ }
+ if(cells.every(Boolean)){
+ document.getElementById("xoResult").textContent="تعادل!";
+ finished=true;return;
+ }
+ player=player==="X"?"O":"X";
+ document.getElementById("xoResult").textContent="دور اللاعب "+player;
+}
+function resetXO(){
+ cells=Array(9).fill("");player="X";finished=false;
+ document.getElementById("xoResult").textContent="دور اللاعب X";
+ draw();
+}
+draw();
+
+// حجر ورقة مقص
+function play(choice){
+ let options=["حجر","ورقة","مقص"];
+ let computer=options[Math.floor(Math.random()*3)];
+ let result="تعادل!";
+ if(choice!==computer){
+ if((choice==="حجر"&&computer==="مقص")||
+ (choice==="ورقة"&&computer==="حجر")||
+ (choice==="مقص"&&computer==="ورقة")) result="🎉 أنت الفائز!";
+ else result="😄 الكمبيوتر فاز!";
+ }
+ document.getElementById("rpsResult").textContent=
+ "أنت: "+choice+" | الكمبيوتر: "+computer+" - "+result;
+}
+
+// تخمين الرقم
+let secret=Math.floor(Math.random()*20)+1;
+function checkGuess(){
+ let n=Number(document.getElementById("guess").value);
+ let r=document.getElementById("guessResult");
+ if(!n||n<1||n>20){r.textContent="اكتب رقم من 1 إلى 20";return;}
+ if(n===secret)r.textContent="🎉 برافو! إجابة صحيحة!";
+ else if(n<secret)r.textContent="⬆️ الرقم أكبر!";
+ else r.textContent="⬇️ الرقم أصغر!";
+}
+function newGuess(){
+ secret=Math.floor(Math.random()*20)+1;
+ document.getElementById("guess").value="";
+ document.getElementById("guessResult").textContent="رقم جديد! حاول تاني";
+}
+
+// تحدي السرعة
+let startTime=0,timer=null,ready=false;
+function speedGame(){
+ let b=document.getElementById("speedBtn");
+ let r=document.getElementById("speedResult");
+ if(ready){
+ clearTimeout(timer);
+ let time=((Date.now()-startTime)/1000).toFixed(3);
+ r.textContent="⚡ سرعتك: "+time+" ثانية!";
+ b.textContent="ابدأ من جديد";b.style.background="#ffb703";
+ ready=false;return;
+ }
+ b.textContent="استنى...";
+ b.style.background="#ffb703";r.textContent="";
+ timer=setTimeout(()=>{
+ b.textContent="اضغط الآن!";
+ b.style.background="#20c65a";
+ startTime=Date.now();ready=true;
+ },1500+Math.random()*3000);
+}
+</script>
+</body>
+</html>
